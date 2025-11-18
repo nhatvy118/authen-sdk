@@ -9,23 +9,19 @@ import (
 )
 
 // tokenValidator is the concrete implementation of TokenValidator interface
-type tokenValidator struct {
-	didUrl string
-}
+type tokenValidator struct{}
 
 // NewTokenValidator creates a new instance of TokenValidator
 func NewTokenValidator(didUrl string) TokenValidator {
-	return &tokenValidator{
-		didUrl: didUrl,
-	}
+	vp.Init(didUrl)
+	vc.Init(didUrl)
+	return &tokenValidator{}
 }
 
 // Validate validates the VP JWT access token
 func (tv *tokenValidator) Validate(accessToken string) error {
-	vp.Init(tv.didUrl)
-
 	// Parse VP JWT with proof verification and VC validation
-	_, err := vp.ParseJWTPresentation(accessToken, vp.WithBaseURL(tv.didUrl), vp.WithVerifyProof(), vp.WithVCValidation())
+	_, err := vp.ParseJWTPresentation(accessToken, vp.WithVerifyProof(), vp.WithVCValidation())
 	if err != nil {
 		slog.Error("Fail to validate token", "error", err)
 
@@ -37,9 +33,8 @@ func (tv *tokenValidator) Validate(accessToken string) error {
 
 // ParseWithClaims parses the VP JWT token and returns the list of VC claims in the customClaim struct
 func (tv *tokenValidator) ParseWithClaims(tokenString string) []VcClaims {
-	vp.Init(tv.didUrl)
 	// Parse VP JWT
-	vpPresentation, err := vp.ParseJWTPresentation(tokenString, vp.WithBaseURL(tv.didUrl))
+	vpPresentation, err := vp.ParseJWTPresentation(tokenString, nil)
 	if err != nil {
 		slog.Error("Error parsing VP JWT:", "error", err)
 

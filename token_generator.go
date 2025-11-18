@@ -1,48 +1,47 @@
 package authen
 
+import (
+	"log/slog"
+
+	"github.com/pilacorp/go-credential-sdk/credential/vp"
+)
+
 // tokenGenerator is the concrete implementation of TokenGenerator interface
 type tokenGenerator struct {
+	provider SignerProvider
 }
 
-// NewTokenGenerator creates a new instance of TokenGenerator
+// NewTokenGenerator creates a new instance of TokenGenerator with default provider
 func NewTokenGenerator() TokenGenerator {
-	return &tokenGenerator{}
+	return &tokenGenerator{
+		provider: NewDefaultSignerProvider(),
+	}
+}
+
+// NewTokenGeneratorWithProvider creates a new instance of TokenGenerator with custom provider
+func NewTokenGeneratorWithProvider(provider SignerProvider) TokenGenerator {
+	if provider == nil {
+		return NewTokenGenerator()
+	}
+	return &tokenGenerator{
+		provider: provider,
+	}
 }
 
 // CreateAccessToken creates an access token (VC JWT) from credential content
-func (tg *tokenGenerator) CreateAccessToken(credentialContent CredentialContent) string {
-	// Create VC from credential content
-	// vcCredential, err := vc.NewJWTCredential(credentialContent.Credential)
+func (tg *tokenGenerator) CreateAccessToken(presentationContents PresentationContents) string {
+
+	// Create VP JWT
+	_, err := vp.NewJWTPresentation(presentationContents.Presentation)
+	if err != nil {
+		slog.Error("Fail to create VP presentation", "error", err)
+
+		return ""
+	}
+
+	// Serialize VP to JWT string
+	// signData, err := vpPresentation.GetSigningInput()
 	// if err != nil {
-	// 	return ""
-	// }
-
-	// // Create VP contents with the VC
-	// vpContents := vp.PresentationContents{
-	// 	Context: []interface{}{
-	// 		"https://www.w3.org/2018/credentials/v1",
-	// 	},
-	// 	Types: []string{
-	// 		"VerifiablePresentation",
-	// 	},
-	// 	Holder:                string(issuerAddress),
-	// 	VerifiableCredentials: []vc.Credential{vcCredential},
-	// }
-
-	// // Create VP JWT
-	// vpPresentation, err := vp.NewJWTPresentation(vpContents)
-	// if err != nil {
-	// 	return ""
-	// }
-
-	// // Serialize VP to JWT string
-	// serialized, err := vpPresentation.Serialize()
-	// if err != nil {
-	// 	return ""
-	// }
-
-	// jwtString, ok := serialized.(string)
-	// if !ok {
 	// 	return ""
 	// }
 

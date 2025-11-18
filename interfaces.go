@@ -8,5 +8,5 @@ type TokenValidator interface {
 
 // TokenGenerator defines the interface for token generation
 type TokenGenerator interface {
-	CreateAccessToken(credentialContent CredentialContent) string
+	CreateAccessToken(presentationContents PresentationContents) string
 }
